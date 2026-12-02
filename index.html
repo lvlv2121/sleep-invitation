@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fff2f7">
+<title>今晚可以一起睡觉吗？——一份可爱的睡觉邀请函</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --pink-50: #fff8fb;
+    --pink-100: #fff0f6;
+    --pink-200: #ffdce9;
+    --pink-300: #ffbcd4;
+    --pink-400: #ff97b9;
+    --pink-500: #f4719d;
+    --pink-600: #e45c8c;
+    --cream: #fffaf6;
+    --ink: #6d4a58;
+    --ink-soft: #9c7887;
+    --line: rgba(244, 150, 186, .22);
+    --shadow: 0 16px 40px rgba(219, 126, 161, .16), 0 4px 12px rgba(219, 126, 161, .10);
+  }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Maru Gothic Pro", "Yuanti SC", "YuanTi SC", "Hiragino Sans GB", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(760px 520px at 8% 2%, #ffffff 0%, rgba(255,255,255,0) 62%),
+      radial-gradient(680px 520px at 96% 12%, #ffe2ee 0%, rgba(255,226,238,0) 60%),
+      radial-gradient(600px 480px at 50% 100%, #fff1e9 0%, rgba(255,241,233,0) 65%),
+      linear-gradient(168deg, #fff9fc 0%, #ffedf4 52%, #fff6f2 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- 背景漂浮装饰 ---------- */
+  #floatLayer {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none; overflow: hidden;
+  }
+  .float-item {
+    position: absolute; bottom: -8vh;
+    color: var(--pink-300);
+    opacity: 0;
+    animation: floatUp linear infinite;
+    will-change: transform, opacity;
+    text-shadow: 0 2px 8px rgba(244, 113, 157, .12);
+  }
+  @keyframes floatUp {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    12%  { opacity: .75; }
+    85%  { opacity: .55; }
+    100% { transform: translate3d(var(--drift), -115vh, 0) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* ---------- 顶部栏 ---------- */
+  .app {
+    position: relative; z-index: 1;
+    width: min(100%, 760px);
+    min-height: 100vh; min-height: 100dvh;
+    margin: 0 auto;
+    padding: 0 18px calc(28px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 16px 2px 4px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 12px; letter-spacing: 2.5px; font-weight: 700;
+    color: var(--pink-500); white-space: nowrap;
+  }
+  .brand span { color: var(--pink-400); }
+  .progress {
+    margin-left: auto;
+    font-size: 10px; letter-spacing: 1.8px; font-weight: 700;
+    color: var(--pink-600);
+    background: rgba(255,255,255,.78);
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 4px 14px rgba(219,126,161,.10);
+    border-radius: 999px; padding: 7px 12px;
+    white-space: nowrap;
+  }
+  .music-btn {
+    border: 1px solid rgba(255,255,255,.95);
+    background: rgba(255,255,255,.78);
+    color: var(--pink-600);
+    box-shadow: 0 4px 14px rgba(219,126,161,.10);
+    border-radius: 999px; padding: 7px 12px;
+    font-size: 11px; font-weight: 700; letter-spacing: .5px;
+    transition: transform .2s, background .2s;
+  }
+  .music-btn:hover { transform: translateY(-2px); }
+  .music-btn:active { transform: scale(.95); }
+  .music-btn.on { background: linear-gradient(135deg, #ffd0e0, #ffb8d1); color: #fff; }
+
+  /* ---------- 场景容器 ---------- */
+  .stage { position: relative; flex: 1; display: grid; }
+  .scene {
+    grid-area: 1 / 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 18px 0 10px;
+    opacity: 0; transform: scale(.96) translateY(12px);
+    pointer-events: none;
+    transition: opacity .45s ease, transform .5s cubic-bezier(.2,.85,.25,1);
+  }
+  .scene.active { opacity: 1; transform: none; pointer-events: auto; }
+
+  .reveal { opacity: 0; transform: translateY(14px); }
+  .scene.active .reveal {
+    animation: rise .6s cubic-bezier(.2,.8,.2,1) forwards;
+    animation-delay: calc(var(--d, 0) * 75ms);
+  }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* ---------- 通用文字 ---------- */
+  .eyebrow {
+    font-size: 11px; letter-spacing: 3px; font-weight: 700;
+    color: var(--pink-400); text-transform: uppercase;
+  }
+  .title {
+    font-size: clamp(22px, 5.2vw, 30px); font-weight: 800;
+    letter-spacing: 1px; margin: 12px 0 8px; line-height: 1.5;
+  }
+  .question {
+    font-size: clamp(17px, 4.4vw, 21px); font-weight: 700;
+    margin: 4px 0 24px; line-height: 1.6;
+  }
+  .hint { font-size: 12px; color: var(--ink-soft); margin-top: 18px; letter-spacing: .5px; }
+  .title .pink, .question .pink { color: var(--pink-500); }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    position: relative; overflow: hidden;
+    border: none; border-radius: 999px;
+    background: linear-gradient(135deg, #ff9dbf 0%, #f4719d 55%, #ef6695 100%);
+    color: #fff; font-weight: 800; letter-spacing: 1px;
+    padding: 15px 36px; font-size: 16px;
+    box-shadow: 0 10px 24px rgba(237, 105, 149, .30), inset 0 1px 0 rgba(255,255,255,.45);
+    transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
+  }
+  .btn::after {
+    content: ""; position: absolute; top: -60%; left: -30%;
+    width: 40%; height: 220%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent);
+    transform: rotate(22deg);
+    animation: shine 3.4s ease-in-out infinite;
+  }
+  @keyframes shine { 0%, 62% { left: -40%; } 85%, 100% { left: 130%; } }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(237,105,149,.36); }
+  .btn:active { transform: scale(.95); }
+  .btn.ghost {
+    background: rgba(255,255,255,.9); color: var(--pink-600);
+    border: 1.5px solid var(--pink-200);
+    box-shadow: 0 8px 20px rgba(219,126,161,.12);
+  }
+
+  /* ---------- 选项卡片 ---------- */
+  .options {
+    display: grid; gap: 12px; width: min(100%, 440px);
+  }
+  .options.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .option {
+    position: relative;
+    border: 1.5px solid #fff;
+    background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,246,250,.96));
+    border-radius: 20px;
+    padding: 17px 18px; min-height: 60px;
+    color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.4;
+    box-shadow: 0 8px 22px rgba(219,126,161,.12);
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s, border-color .22s, background .22s;
+  }
+  .option:hover {
+    transform: translateY(-3px);
+    border-color: var(--pink-300);
+    box-shadow: 0 14px 28px rgba(219,126,161,.20);
+  }
+  .option:active { transform: scale(.97); }
+  .option .num {
+    display: inline-grid; place-items: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--pink-100); color: var(--pink-500);
+    font-size: 12px; margin-right: 8px; vertical-align: middle;
+  }
+  .option.chosen {
+    background: linear-gradient(135deg, #ffe1ec, #ffd0e0);
+    border-color: var(--pink-400); color: var(--pink-600);
+    transform: scale(1.03);
+    box-shadow: 0 12px 30px rgba(237,105,149,.26);
+  }
+
+  /* ---------- 第一页：信封 ---------- */
+  .envelope-wrap {
+    position: relative; width: 260px; height: 188px; margin: 14px auto 34px;
+    perspective: 800px;
+  }
+  .envelope {
+    position: absolute; inset: 0; cursor: pointer;
+    filter: drop-shadow(0 18px 22px rgba(211, 113, 150, .22));
+  }
+  .env-body {
+    position: absolute; inset: 0;
+    background: linear-gradient(145deg, #ffdce8, #ffc4d9);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.85);
+    overflow: hidden;
+  }
+  .env-paper-line {
+    position: absolute; left: 20px; right: 20px; top: 34px; height: 112px;
+    border-radius: 10px;
+    background: #fffafc;
+    box-shadow: 0 3px 10px rgba(140,70,95,.08);
+    display: grid; place-items: center;
+    font-size: 30px; color: var(--pink-400);
+    z-index: 1;
+  }
+  .env-front {
+    position: absolute; inset: 0; z-index: 3;
+    clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+    background: linear-gradient(165deg, #ffcedf, #ffbad3);
+  }
+  .env-flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 104px; z-index: 4;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    background: linear-gradient(165deg, #ffe4ee, #ffc6dc);
+    transform-origin: top center;
+    transition: transform .75s cubic-bezier(.35,0,.2,1);
+  }
+  .env-seal {
+    position: absolute; left: 50%; top: 50%; z-index: 5;
+    width: 54px; height: 54px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 34% 28%, #ffabc6, #f06699 70%);
+    box-shadow: 0 6px 14px rgba(211, 74, 126, .3), inset 0 2px 3px rgba(255,255,255,.4);
+    display: grid; place-items: center; color: #fff; font-size: 25px;
+    transition: opacity .35s, transform .4s;
+  }
+  .envelope-wrap.opened .env-flap { transform: rotateX(180deg); }
+  .envelope-wrap.opened .env-seal { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+  .envelope-wrap.opened .env-paper-line { transform: translateY(-62px) rotate(-4deg); transition: transform .8s .2s cubic-bezier(.2,.9,.2,1); }
+  .env-deco {
+    position: absolute; font-size: 22px; color: var(--pink-300);
+    animation: bob 3s ease-in-out infinite;
+  }
+  .env-deco.a { left: -30px; top: 12px; }
+  .env-deco.b { right: -26px; top: 46px; animation-delay: .7s; font-size: 17px; }
+  .env-deco.c { right: 8px; top: -34px; animation-delay: 1.3s; font-size: 16px; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-9px) rotate(8deg); } }
+
+  /* ---------- 小插画装饰 ---------- */
+  .scene-decor {
+    position: absolute; pointer-events: none; color: var(--pink-300);
+    font-size: 24px; animation: bob 3.4s ease-in-out infinite;
+  }
+  .d1 { left: 8%; top: 18%; }
+  .d2 { right: 9%; top: 24%; animation-delay: .8s; }
+  .d3 { left: 14%; bottom: 20%; animation-delay: 1.4s; }
+  .d4 { right: 13%; bottom: 16%; animation-delay: 2s; }
+  .moon {
+    position: absolute; right: 12%; top: 14%;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #fff6dc, #ffe4c9);
+    box-shadow: 0 0 0 10px rgba(255,230,200,.18), 0 10px 24px rgba(233,183,150,.2);
+    animation: bob 4s ease-in-out infinite;
+  }
+  .cloud {
+    position: absolute; left: 8%; bottom: 18%;
+    width: 84px; height: 26px; border-radius: 999px;
+    background: rgba(255,255,255,.9);
+    box-shadow: 26px -12px 0 -4px rgba(255,255,255,.9), -22px -6px 0 -6px rgba(255,255,255,.9);
+    animation: drift 6s ease-in-out infinite;
+  }
+  @keyframes drift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(12px); } }
+
+  /* ---------- 回应气泡 ---------- */
+  .bubble {
+    position: fixed; left: 50%; bottom: 11%; z-index: 30;
+    transform: translate(-50%, 18px) scale(.92);
+    opacity: 0; pointer-events: none;
+    max-width: min(88vw, 420px);
+    background: #fff;
+    border: 2px solid var(--pink-200);
+    border-radius: 22px;
+    padding: 14px 22px;
+    font-size: 15px; font-weight: 700; color: var(--pink-600);
+    box-shadow: 0 14px 34px rgba(219,126,161,.22);
+    transition: opacity .3s, transform .35s cubic-bezier(.2,1.4,.4,1);
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -9px;
+    width: 14px; height: 14px; background: #fff;
+    border-right: 2px solid var(--pink-200); border-bottom: 2px solid var(--pink-200);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .bubble.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+  /* ---------- 最终邀请卡 ---------- */
+  .invite-card {
+    position: relative;
+    width: min(100%, 520px);
+    background: linear-gradient(180deg, #fffdfd 0%, #fff7fa 100%);
+    border: 1px solid #fff;
+    border-radius: 28px;
+    padding: 26px 24px 24px;
+    box-shadow: 0 26px 60px rgba(214,120,155,.20), inset 0 0 0 6px rgba(255,235,244,.55);
+    overflow: hidden;
+  }
+  .invite-card::before, .invite-card::after {
+    content: ""; position: absolute; width: 120px; height: 120px;
+    border-radius: 50%; background: rgba(255,220,234,.35); filter: blur(2px);
+  }
+  .invite-card::before { left: -60px; top: -60px; }
+  .invite-card::after { right: -60px; bottom: -70px; }
+  .invite-inner { position: relative; z-index: 1; }
+  .bow { display: block; margin: 0 auto 6px; filter: drop-shadow(0 5px 8px rgba(224,110,150,.2)); }
+  .invite-title {
+    font-size: clamp(15px, 3.4vw, 19px); letter-spacing: 4px; font-weight: 800;
+    color: var(--pink-500); margin: 2px 0 6px;
+  }
+  .invite-sub { font-size: 13px; color: var(--ink-soft); letter-spacing: 1px; }
+  .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--pink-400); }
+  .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+  .invite-body { font-size: 14px; line-height: 1.9; color: var(--ink); }
+  .invite-body strong { color: var(--pink-600); }
+  .who {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0;
+  }
+  .who > div {
+    background: rgba(255,255,255,.85); border: 1px solid var(--pink-100);
+    border-radius: 16px; padding: 10px 8px;
+  }
+  .who small { display: block; font-size: 11px; color: var(--ink-soft); letter-spacing: 1px; }
+  .who b { display: block; font-size: 14px; color: var(--pink-600); margin-top: 4px; }
+  .wishlist { text-align: left; margin: 14px auto 0; max-width: 320px; }
+  .wishlist div { font-size: 14px; padding: 4px 0; color: var(--ink); }
+  .wishlist span { color: var(--pink-500); margin-right: 8px; }
+  .notice {
+    margin: 18px 0 20px; font-size: 12px; color: var(--pink-600);
+    background: #fff0f6; border: 1px dashed var(--pink-300);
+    border-radius: 14px; padding: 10px 12px; letter-spacing: .5px;
+  }
+
+  /* ---------- 庆祝 ---------- */
+  #celebration { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; display: none; }
+  #celebration.show { display: block; }
+  .particle {
+    position: absolute; bottom: -8vh; opacity: 0;
+    animation: burst linear forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes burst {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    88%  { opacity: 1; }
+    100% { transform: translate3d(var(--dx), -112vh, 0) rotate(var(--rot)); opacity: 0; }
+  }
+  .yes-layer {
+    position: fixed; inset: 0; z-index: 50;
+    display: grid; place-items: center; text-align: center;
+    background: radial-gradient(circle at center, rgba(255,247,251,.94), rgba(255,232,242,.88));
+    opacity: 0; pointer-events: none; transition: opacity .6s;
+  }
+  .yes-layer.show { opacity: 1; pointer-events: auto; }
+  .yes-title {
+    font-size: clamp(66px, 17vw, 128px); font-weight: 900; letter-spacing: 4px;
+    color: var(--pink-500);
+    text-shadow: 0 6px 0 #fff, 0 12px 26px rgba(228,92,140,.28);
+    animation: pop .75s cubic-bezier(.2,1.5,.35,1) both;
+  }
+  @keyframes pop {
+    0% { transform: scale(.3) rotate(-12deg); opacity: 0; }
+    60% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .yes-sub { margin-top: 10px; font-size: clamp(14px, 3.6vw, 18px); color: var(--pink-600); font-weight: 700; letter-spacing: 2px; }
+  .yes-stars { font-size: 26px; color: var(--pink-300); margin: 18px 0 24px; letter-spacing: 12px; animation: bob 2.4s ease-in-out infinite; }
+  .again-btn {
+    border: 1.5px solid var(--pink-300); background: rgba(255,255,255,.9);
+    color: var(--pink-600); border-radius: 999px; padding: 11px 24px;
+    font-size: 13px; font-weight: 700; letter-spacing: 1px;
+    box-shadow: 0 8px 20px rgba(219,126,161,.16);
+    transition: transform .2s;
+  }
+  .again-btn:hover { transform: translateY(-2px); }
+  .again-btn:active { transform: scale(.95); }
+
+  .heart-fly {
+    position: fixed; z-index: 35; pointer-events: none;
+    color: var(--pink-400); font-size: 18px;
+    animation: heartFly .9s ease-out forwards;
+  }
+  @keyframes heartFly {
+    0% { transform: translate(0,0) scale(.6); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: translate(var(--hx), -90px) scale(1.2) rotate(var(--hr)); opacity: 0; }
+  }
+
+  .watermark {
+    position: fixed;
+    right: 16px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 100;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: rgba(244, 113, 157, .45);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  @media (max-width: 480px) {
+    .app { padding-left: 14px; padding-right: 14px; }
+    .watermark { right: 12px; font-size: 10px; }
+    .topbar { padding-top: 12px; }
+    .brand { font-size: 10px; letter-spacing: 1.5px; }
+    .progress, .music-btn { font-size: 10px; padding: 6px 10px; }
+    .scene { padding-top: 10px; }
+    .options.two { gap: 9px; }
+    .option { padding: 14px 12px; font-size: 14px; min-height: 58px; }
+    .option .num { width: 21px; height: 21px; font-size: 11px; margin-right: 5px; }
+    .invite-card { padding: 22px 16px 20px; border-radius: 24px; }
+    .invite-body { font-size: 13px; }
+    .env-deco.a { left: -14px; }
+    .env-deco.b { right: -12px; }
+    .moon, .cloud { opacity: .5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .float-item, .env-deco, .scene-decor, .moon, .cloud, .btn::after { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="floatLayer" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">♡ <span>SLEEP DATE</span></div>
+    <div class="progress" id="progress">LOVE MISSION 0/3</div>
+    <button class="music-btn" id="musicBtn" type="button" aria-label="切换背景音乐">♪ 音乐：关</button>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- 场景 1 -->
+    <section class="scene active" data-scene="0" aria-hidden="false">
+      <div class="scene-decor d1 reveal" style="--d:0">✦</div>
+      <div class="scene-decor d2 reveal" style="--d:1">♡</div>
+      <div class="scene-decor d3 reveal" style="--d:2">☁</div>
+      <div class="scene-decor d4 reveal" style="--d:3">✧</div>
+      <div class="eyebrow reveal" style="--d:0">A LITTLE SURPRISE FOR YOU</div>
+      <h1 class="title reveal" style="--d:1">叮咚！你有一份<br><span class="pink">来自呂呂的特别邀请</span>。</h1>
+      <p class="question reveal" style="--d:2">请问你愿意拆开看看吗？</p>
+
+      <div class="envelope-wrap reveal" style="--d:3" id="envelope" role="button" tabindex="0" aria-label="拆开信封">
+        <span class="env-deco a">♡</span>
+        <span class="env-deco b">✦</span>
+        <span class="env-deco c">☾</span>
+        <div class="envelope">
+          <div class="env-body"></div>
+          <div class="env-paper-line">♡</div>
+          <div class="env-front"></div>
+          <div class="env-flap"></div>
+          <div class="env-seal">♥</div>
+        </div>
+      </div>
+
+      <button class="btn reveal" style="--d:4" id="openBtn" type="button">拆开看看 ♡</button>
+    </section>
+
+    <!-- 场景 2 -->
+    <section class="scene" data-scene="1" aria-hidden="true">
+      <div class="scene-decor d1 reveal" style="--d:0">♡</div>
+      <div class="scene-decor d2 reveal" style="--d:1">✧</div>
+      <div class="eyebrow reveal" style="--d:0">LOVE MISSION · 01</div>
+      <h2 class="title reveal" style="--d:1">首先，想确认一件小事……</h2>
+      <p class="question reveal" style="--d:2">请问你<span class="pink">今晚有空</span>吗？</p>
+      <div class="options reveal" style="--d:3">
+        <button class="option" type="button" data-reply="就知道你会这样～今晚已经帮你圈起来啦 ♡"><span class="num">1</span>有空，专门留给你！</button>
+        <button class="option" type="button" data-reply="没关系，反正你今晚归我啦 ♡"><span class="num">2</span>本来没有，但可以有！</button>
+      </div>
+    </section>
+
+    <!-- 场景 3 -->
+    <section class="scene" data-scene="2" aria-hidden="true">
+      <div class="cloud reveal" style="--d:0"></div>
+      <div class="scene-decor d2 reveal" style="--d:1">☆</div>
+      <div class="eyebrow reveal" style="--d:0">LOVE MISSION · 02</div>
+      <h2 class="title reveal" style="--d:1">那么，<span class="pink">睡前你想做些什么？</span></h2>
+      <p class="question reveal" style="--d:2">如果今晚我们一起睡觉，你最想拥有什么互动？</p>
+      <div class="options two reveal" style="--d:3">
+        <button class="option" type="button" data-reply="抱抱已到账，抱紧一点哦 ♡">🫂 <span class="num">1</span>一个大大的抱抱</button>
+        <button class="option" type="button" data-reply="啾～登记成功，脸红了吧 ♡">💋 <span class="num">2</span>一个甜甜的亲亲</button>
+        <button class="option" type="button" data-reply="专属哄睡已预约，晚安曲准备中 ♡">☾ <span class="num">3</span>专属哄睡服务</button>
+        <button class="option" type="button" data-reply="贪心鬼！那全部都给你 ♡">✨ <span class="num">4</span>全部都要！</button>
+      </div>
+    </section>
+
+    <!-- 场景 4 -->
+    <section class="scene" data-scene="3" aria-hidden="true">
+      <div class="moon reveal" style="--d:0"></div>
+      <div class="scene-decor d3 reveal" style="--d:1">✦</div>
+      <div class="eyebrow reveal" style="--d:0">LOVE MISSION · 03</div>
+      <h2 class="title reveal" style="--d:1">最后一个问题，<span class="pink">非常重要！</span></h2>
+      <p class="question reveal" style="--d:2">你愿意成为我的<br><span class="pink">今晚专属睡觉搭子</span>吗？</p>
+      <div class="options reveal" style="--d:3">
+        <button class="option" type="button" data-reply="合格！今晚的搭子名额已锁定 ♡"><span class="num">1</span>我愿意！</button>
+        <button class="option" type="button" data-reply="哇！双份愿意，心动值爆表 ♡♡"><span class="num">2</span>我非常愿意！！</button>
+      </div>
+    </section>
+
+    <!-- 场景 5 -->
+    <section class="scene" data-scene="4" aria-hidden="true">
+      <div class="invite-card reveal" style="--d:0">
+        <div class="invite-inner">
+          <svg class="bow" width="78" height="46" viewBox="0 0 78 46" aria-hidden="true">
+            <path d="M39 22 C23 3 5 7 9 21 C13 34 30 32 39 22Z" fill="#ffb6d0" stroke="#fff" stroke-width="2"/>
+            <path d="M39 22 C55 3 73 7 69 21 C65 34 48 32 39 22Z" fill="#ffc9dc" stroke="#fff" stroke-width="2"/>
+            <path d="M35 25 L28 44 L37 38 L39 25Z" fill="#ffb6d0"/>
+            <path d="M43 25 L50 44 L41 38 L39 25Z" fill="#ff9fbe"/>
+            <circle cx="39" cy="22" r="7.5" fill="#f4719d" stroke="#fff" stroke-width="2"/>
+            <circle cx="36.5" cy="19.5" r="2" fill="#fff" opacity=".7"/>
+          </svg>
+          <div class="invite-title">SLEEP DATE INVITATION</div>
+          <div class="invite-sub">今晚双人睡觉计划 · 正式邀请函</div>
+          <div class="divider">♡</div>
+          <div class="invite-body">
+            恭喜你，已经成功通过<span class="pink">全部考核</span>！<br>
+            现正式邀请你参加今晚的<span class="pink">双人睡觉计划</span>。
+          </div>
+          <div class="who">
+            <div><small>邀请人</small><b>最想和你一起睡觉的人</b></div>
+            <div><small>受邀人</small><b>你 ♡</b></div>
+          </div>
+          <div class="wishlist">
+            <div><span>♡</span>一个温暖的抱抱</div>
+            <div><span>♡</span>一个甜甜的晚安</div>
+            <div><span>♡</span>一起进入梦乡</div>
+            <div><span>♡</span>做一个好梦</div>
+          </div>
+          <div class="notice">特别提醒：请准时赴约，不接受无故缺席。</div>
+          <button class="btn reveal" style="--d:2" id="goBtn" type="button">立即赴约 ♡</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="bubble" id="bubble" role="status"></div>
+<div id="celebration" aria-hidden="true"></div>
+<div class="yes-layer" id="yesLayer" aria-hidden="true">
+  <div>
+    <div class="yes-title">好耶！</div>
+    <div class="yes-sub">今晚的梦，我们一起做 ♡</div>
+    <div class="yes-stars">✦ ♡ ✧ ♡ ✦</div>
+    <button class="again-btn" id="againBtn" type="button">再邀请一次 ♡</button>
+  </div>
+</div>
+
+<div class="watermark">@呂呂专属</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var scenes = Array.prototype.slice.call(document.querySelectorAll(".scene"));
+  var progress = document.getElementById("progress");
+  var bubble = document.getElementById("bubble");
+  var celebration = document.getElementById("celebration");
+  var yesLayer = document.getElementById("yesLayer");
+  var musicBtn = document.getElementById("musicBtn");
+  var envelope = document.getElementById("envelope");
+  var current = 0;
+  var busy = false;
+  var bubbleTimer = null;
+  var progressLabels = ["LOVE MISSION 0/3", "LOVE MISSION 1/3", "LOVE MISSION 2/3", "LOVE MISSION 3/3", "MISSION COMPLETE ♡"];
+
+  scenes.forEach(function (s, idx) { s.inert = idx !== 0; });
+  yesLayer.inert = true;
+
+  /* ---------- 背景漂浮小心心 ---------- */
+  var chars = ["♡", "✦", "♡", "✧", "♡", "☁"];
+  var layer = document.getElementById("floatLayer");
+  for (var i = 0; i < 20; i++) {
+    var s = document.createElement("span");
+    s.className = "float-item";
+    s.textContent = chars[i % chars.length];
+    s.style.left = (Math.random() * 96) + "vw";
+    s.style.fontSize = (11 + Math.random() * 17) + "px";
+    s.style.setProperty("--drift", ((Math.random() - .5) * 120) + "px");
+    s.style.setProperty("--rot", ((Math.random() - .5) * 240) + "deg");
+    s.style.animationDuration = (13 + Math.random() * 14) + "s";
+    s.style.animationDelay = (-Math.random() * 22) + "s";
+    s.style.opacity = .25 + Math.random() * .3;
+    layer.appendChild(s);
+  }
+
+  /* ---------- 场景切换 ---------- */
+  function goTo(index) {
+    if (index === current) return;
+    var from = scenes[current];
+    from.classList.remove("active");
+    from.setAttribute("aria-hidden", "true");
+    from.inert = true;
+    current = index;
+    var to = scenes[current];
+    to.classList.add("active");
+    to.setAttribute("aria-hidden", "false");
+    to.inert = false;
+    progress.textContent = progressLabels[current];
+    to.querySelectorAll(".reveal").forEach(function (el) {
+      el.style.animation = "none";
+      void el.offsetWidth;
+      el.style.animation = "";
+    });
+    busy = false;
+  }
+
+  /* ---------- 回应气泡 ---------- */
+  function showBubble(text, nextIndex, delay) {
+    bubble.textContent = text;
+    bubble.classList.add("show");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () {
+      bubble.classList.remove("show");
+      goTo(nextIndex);
+    }, delay || 900);
+  }
+
+  /* ---------- 点击处飘出爱心 ---------- */
+  function heartBurst(x, y) {
+    for (var i = 0; i < 6; i++) {
+      var h = document.createElement("span");
+      h.className = "heart-fly";
+      h.textContent = i % 2 ? "♡" : "✦";
+      h.style.left = (x + (Math.random() - .5) * 36) + "px";
+      h.style.top = (y + (Math.random() - .5) * 16) + "px";
+      h.style.setProperty("--hx", ((Math.random() - .5) * 90) + "px");
+      h.style.setProperty("--hr", ((Math.random() - .5) * 90) + "deg");
+      h.style.animationDelay = (i * 45) + "ms";
+      document.body.appendChild(h);
+      (function (node) { setTimeout(function () { node.remove(); }, 1300); })(h);
+    }
+  }
+
+  /* ---------- 第一页：拆信封 ---------- */
+  function openEnvelope(e) {
+    if (busy || current !== 0) return;
+    busy = true;
+    if (e && e.clientX) heartBurst(e.clientX, e.clientY);
+    envelope.classList.add("opened");
+    setTimeout(function () { goTo(1); }, 950);
+  }
+  document.getElementById("openBtn").addEventListener("click", openEnvelope);
+  envelope.addEventListener("click", openEnvelope);
+  envelope.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); }
+  });
+
+  /* ---------- 选项交互 ---------- */
+  [1, 2, 3].forEach(function (sceneIndex) {
+    var scene = scenes[sceneIndex];
+    scene.querySelectorAll(".option").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        if (busy || current !== sceneIndex) return;
+        busy = true;
+        scene.querySelectorAll(".option").forEach(function (b) { b.classList.remove("chosen"); });
+        btn.classList.add("chosen");
+        heartBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+        showBubble(btn.getAttribute("data-reply"), sceneIndex + 1, 950);
+      });
+    });
+  });
+
+  /* ---------- 最终庆祝 ---------- */
+  var celebrating = false;
+  document.getElementById("goBtn").addEventListener("click", function (e) {
+    if (celebrating) return;
+    celebrating = true;
+    heartBurst(e.clientX, e.clientY);
+    celebration.classList.add("show");
+    var symbols = ["♡", "✦", "★", "♥", "✧", "☁"];
+    var colors = ["#ff8fb4", "#ffb6d0", "#f4719d", "#ffc9dc", "#ffe1a8", "#ffd6e7"];
+    for (var i = 0; i < 90; i++) {
+      var p = document.createElement("span");
+      p.className = "particle";
+      p.textContent = symbols[i % symbols.length];
+      p.style.left = (Math.random() * 100) + "vw";
+      p.style.fontSize = (12 + Math.random() * 26) + "px";
+      p.style.color = colors[i % colors.length];
+      p.style.setProperty("--dx", ((Math.random() - .5) * 240) + "px");
+      p.style.setProperty("--rot", ((Math.random() - .5) * 540) + "deg");
+      p.style.animationDuration = (2.6 + Math.random() * 2.6) + "s";
+      p.style.animationDelay = (Math.random() * 1.6) + "s";
+      celebration.appendChild(p);
+    }
+    setTimeout(function () {
+      yesLayer.classList.add("show");
+      yesLayer.setAttribute("aria-hidden", "false");
+      yesLayer.inert = false;
+    }, 1100);
+  });
+
+  document.getElementById("againBtn").addEventListener("click", function () {
+    yesLayer.classList.remove("show");
+    yesLayer.setAttribute("aria-hidden", "true");
+    yesLayer.inert = true;
+    celebration.classList.remove("show");
+    celebration.innerHTML = "";
+    envelope.classList.remove("opened");
+    scenes.forEach(function (s) {
+      s.querySelectorAll(".option").forEach(function (b) { b.classList.remove("chosen"); });
+    });
+    bubble.classList.remove("show");
+    celebrating = false;
+    busy = false;
+    current = 4;
+    goTo(0);
+  });
+
+  /* ---------- 轻快背景音乐（纯本地合成，默认关闭） ---------- */
+  var audioCtx = null;
+  var musicOn = false;
+  var musicTimer = null;
+  var noteIndex = 0;
+  var melody = [
+    [659.25, .2], [783.99, .2], [880.00, .32], [783.99, .2],
+    [659.25, .2], [587.33, .32], [523.25, .2], [587.33, .2],
+    [659.25, .32], [587.33, .2], [523.25, .42], [0, .2],
+    [587.33, .2], [659.25, .2], [783.99, .32], [659.25, .2],
+    [587.33, .2], [523.25, .32], [493.88, .2], [523.25, .42], [0, .25]
+  ];
+
+  function tone(freq, dur, type, vol) {
+    if (!freq || !audioCtx) return;
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t + Math.max(.05, dur));
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + Math.max(.05, dur) + .05);
+  }
+  function tick() {
+    var note = melody[noteIndex % melody.length];
+    tone(note[0], note[1] * .92, "triangle", .045);
+    if (noteIndex % 2 === 0 && note[0]) tone(note[0] / 2, note[1] * .8, "sine", .022);
+    noteIndex++;
+  }
+  musicBtn.addEventListener("click", function () {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { musicBtn.textContent = "♪ 不支持"; return; }
+      audioCtx = new AC();
+    }
+    musicOn = !musicOn;
+    if (musicOn) {
+      audioCtx.resume();
+      tick();
+      musicTimer = setInterval(tick, 265);
+      musicBtn.classList.add("on");
+      musicBtn.textContent = "♪ 音乐：开";
+    } else {
+      clearInterval(musicTimer);
+      musicTimer = null;
+      musicBtn.classList.remove("on");
+      musicBtn.textContent = "♪ 音乐：关";
+    }
+  });
+})();
+</script>
+</body>
+</html>
