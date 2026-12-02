@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#fff2f7">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow, noarchive">
 <title>今晚可以一起睡觉吗？——一份可爱的睡觉邀请函</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
@@ -505,7 +507,7 @@
         <button class="option" type="button" data-reply="抱抱已到账，抱紧一点哦 ♡">🫂 <span class="num">1</span>一个大大的抱抱</button>
         <button class="option" type="button" data-reply="啾～登记成功，脸红了吧 ♡">💋 <span class="num">2</span>一个甜甜的亲亲</button>
         <button class="option" type="button" data-reply="专属哄睡已预约，晚安曲准备中 ♡">☾ <span class="num">3</span>专属哄睡服务</button>
-        <button class="option" type="button" data-reply="贪心鬼！那全部都给你 ♡">✨ <span class="num">4</span>全部都要！</button>
+        <button class="option" type="button" data-reply="好贪心呀～那好吧 ♡">✨ <span class="num">4</span>全部都要！</button>
       </div>
     </section>
 
@@ -576,6 +578,24 @@
 <script>
 (function () {
   "use strict";
+
+  /* ---------- 轻量反爬：挡搜索引擎/脚本，真人正常进 ---------- */
+  var ua = (navigator.userAgent || "").toLowerCase();
+  var botPattern = /bot|spider|crawler|scrapy|curl|wget|python-requests|headless|phantom|selenium|puppeteer|playwright|googlebot|bingbot|baiduspider|yisou|sogou|slurp/i;
+  var isBot = botPattern.test(ua);
+  try { if (navigator.webdriver === true) isBot = true; } catch (err) {}
+  try { if (!window.chrome && !window.navigator.clipboard && navigator.plugins.length === 0) isBot = true; } catch (err) {}
+  if (isBot) {
+    document.documentElement.innerHTML = '<head><meta name="robots" content="noindex,nofollow"><title>404</title></head><body style="background:#fff8fb;color:#9c7887;font-family:sans-serif;text-align:center;padding-top:20vh"><h1>404</h1><p>Page not found</p></body>';
+    return;
+  }
+  /* 只允许从正常浏览器直接打开：无 referer 或来自 github/pages 均可，拦跨站批量抓取 */
+  var ref = document.referrer || "";
+  var spamRef = /semrush|ahrefs|moz\.com|similarweb|dataforseo|serpstat|scraping|crawler/i;
+  if (spamRef.test(ref)) {
+    document.documentElement.innerHTML = '<head><meta name="robots" content="noindex,nofollow"><title>404</title></head><body style="background:#fff8fb;color:#9c7887;font-family:sans-serif;text-align:center;padding-top:20vh"><h1>404</h1><p>Page not found</p></body>';
+    return;
+  }
 
   var scenes = Array.prototype.slice.call(document.querySelectorAll(".scene"));
   var progress = document.getElementById("progress");
